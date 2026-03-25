@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python + Java Practice — Day 3</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --border: #21262d;
+    --py: #3b82f6;
+    --java: #f59e0b;
+    --green: #3fb950;
+    --purple: #bc8cff;
+    --text: #c9d1d9;
+    --muted: #484f58;
+    --ink: #e6edf3;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Syne', sans-serif; padding: 32px 16px; }
+
+  /* HEADER */
+  .header { max-width: 920px; margin: 0 auto 40px; border-bottom: 2px solid var(--border); padding-bottom: 20px; }
+  .day-badge { display: inline-block; background: var(--green); color: #0d1117; font-family: 'Space Mono', monospace; font-size: 0.75rem; padding: 4px 14px; border-radius: 20px; letter-spacing: 2px; margin-bottom: 12px; font-weight: 700; }
+  h1 { font-size: 2.4rem; font-weight: 800; color: var(--ink); line-height: 1.1; }
+  h1 .py { color: var(--py); }
+  h1 .java { color: var(--java); }
+  .meta { margin-top: 10px; font-size: 0.82rem; color: var(--muted); font-family: 'Space Mono', monospace; display: flex; gap: 20px; flex-wrap: wrap; }
+
+  /* LANG SWITCHER */
+  .lang-switcher { display: flex; gap: 10px; margin: 24px 0; max-width: 920px; margin-left: auto; margin-right: auto; }
+  .lang-btn { flex: 1; padding: 14px; border-radius: 12px; border: 2px solid var(--border); background: var(--card); color: var(--muted); font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1rem; cursor: pointer; transition: all 0.2s; text-align: center; }
+  .lang-btn.active-py { border-color: var(--py); color: var(--py); background: #0f1a35; }
+  .lang-btn.active-java { border-color: var(--java); color: var(--java); background: #1a1505; }
+  .lang-btn:hover { opacity: 0.85; }
+
+  /* SECTIONS */
+  .lang-section { display: none; }
+  .lang-section.visible { display: block; }
+
+  /* SECTION HEADER */
+  .section-header { max-width: 920px; margin: 0 auto 24px; padding: 16px 20px; border-radius: 12px; display: flex; align-items: center; gap: 14px; }
+  .section-header.py { background: #0f1a35; border: 1px solid var(--py); }
+  .section-header.java { background: #1a1505; border: 1px solid var(--java); }
+  .section-header h2 { font-size: 1.4rem; font-weight: 800; }
+  .section-header.py h2 { color: var(--py); }
+  .section-header.java h2 { color: var(--java); }
+  .section-header p { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+
+  /* QUESTION CARDS */
+  .questions-grid { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+
+  .q-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; transition: border-color 0.2s, transform 0.15s; }
+  .q-card:hover { transform: translateY(-2px); }
+  .q-card.py:hover { border-color: var(--py); }
+  .q-card.java:hover { border-color: var(--java); }
+
+  .q-header { display: flex; align-items: center; gap: 16px; padding: 16px 22px; border-bottom: 1px solid var(--border); background: #1c2128; }
+  .q-num { font-family: 'Space Mono', monospace; font-size: 1.8rem; font-weight: 700; line-height: 1; min-width: 36px; }
+  .q-num.py { color: var(--py); }
+  .q-num.java { color: var(--java); }
+  .q-title { font-size: 1.05rem; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+
+  .tag-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 0.68rem; font-weight: 700; font-family: 'Space Mono', monospace; }
+  .tag-py    { background: #0f1a35; color: var(--py); }
+  .tag-java  { background: #1a1505; color: var(--java); }
+  .tag-topic { background: #1f2a3f; color: #94a3b8; }
+  .tag-easy  { background: #1a3a1a; color: var(--green); }
+  .tag-time  { background: #2a2216; color: var(--java); }
+
+  .q-body { padding: 22px; }
+
+  /* SCENARIO */
+  .scenario-box { background: #1a1f2e; border: 1px solid #2a3a5a; border-radius: 10px; padding: 16px 20px; margin-bottom: 18px; }
+  .scenario-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; font-family: 'Space Mono', monospace; margin-bottom: 8px; }
+  .scenario-label.py { color: var(--py); }
+  .scenario-label.java { color: var(--java); }
+  .scenario-text { font-size: 0.93rem; line-height: 1.8; color: #b0b8cc; }
+  .scenario-text strong { color: var(--ink); }
+  .scenario-text code { background: #0d1117; padding: 1px 6px; border-radius: 4px; font-family: 'Space Mono', monospace; font-size: 0.85rem; color: var(--purple); }
+
+  /* CONCEPT */
+  .concept-box { border-left: 3px solid var(--purple); border-radius: 0 10px 10px 0; padding: 12px 18px; margin-bottom: 16px; font-size: 0.88rem; line-height: 1.75; background: #12101e; color: #a0a8cc; }
+  .concept-box strong { color: var(--purple); }
+  .concept-box code { background: #0d1117; padding: 1px 5px; border-radius: 4px; font-family: 'Space Mono', monospace; font-size: 0.82rem; color: var(--java); }
+
+  /* CODE BLOCK */
+  .code-block { background: #0d1117; border: 1px solid var(--border); border-radius: 8px; padding: 16px 18px; font-family: 'Space Mono', monospace; font-size: 0.82rem; line-height: 1.75; overflow-x: auto; margin: 12px 0; }
+  .code-block.py  { border-left: 3px solid var(--py); }
+  .code-block.java { border-left: 3px solid var(--java); }
+  .kw  { color: #ff7b72; }
+  .fn  { color: var(--py); }
+  .fnj { color: var(--java); }
+  .st  { color: var(--green); }
+  .cm  { color: #3a4a5a; font-style: italic; }
+  .num { color: var(--java); }
+  .ty  { color: #c084fc; }
+
+  .block-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); font-family: 'Space Mono', monospace; margin-bottom: 6px; }
+
+  /* TASKS */
+  .task-list { list-style: none; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin: 12px 0 18px; }
+  .task-list li { padding: 11px 14px 11px 46px; position: relative; font-size: 0.9rem; line-height: 1.6; border-bottom: 1px solid var(--border); color: var(--text); }
+  .task-list li:last-child { border-bottom: none; }
+  .task-list li::before { content: attr(data-num); position: absolute; left: 14px; top: 12px; font-family: 'Space Mono', monospace; font-size: 0.78rem; font-weight: 700; }
+  .task-list.py  li::before { color: var(--py); }
+  .task-list.java li::before { color: var(--java); }
+  .task-list li .sub { font-size: 0.82rem; color: var(--muted); margin-top: 4px; display: block; }
+
+  /* EXPECTED */
+  .expected { padding: 12px 16px; border-radius: 0 8px 8px 0; font-family: 'Space Mono', monospace; font-size: 0.82rem; line-height: 1.7; margin-bottom: 16px; }
+  .expected.py   { background: #0f1a35; border-left: 3px solid var(--py); color: #7cb4f5; }
+  .expected.java { background: #1a1505; border-left: 3px solid var(--java); color: #f5c842; }
+  .expected .elabel { font-size: 0.68rem; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 5px; font-weight: 700; }
+  .expected.py   .elabel { color: var(--py); }
+  .expected.java .elabel { color: var(--java); }
+
+  /* HINT */
+  .hint-box { background: #1a1505; border: 1px solid #3a3010; border-radius: 8px; padding: 12px 16px; font-size: 0.86rem; color: #b8a060; line-height: 1.65; }
+  .hint-box code { background: #0d1117; padding: 1px 5px; border-radius: 4px; font-family: 'Space Mono', monospace; color: var(--java); font-size: 0.82rem; }
+  .hlabel { font-size: 0.68rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--java); margin-bottom: 5px; font-family: 'Space Mono', monospace; }
+
+  /* FOOTER */
+  .footer { max-width: 920px; margin: 40px auto 0; padding-top: 20px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .footer-note { font-family: 'Space Mono', monospace; font-size: 0.75rem; color: var(--muted); }
+  .progress { display: flex; gap: 8px; }
+  .prog-dot { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 700; font-family: 'Space Mono', monospace; cursor: pointer; transition: all 0.2s; color: var(--muted); background: var(--card); }
+  .prog-dot.solved { background: var(--green); color: #0d1117; border-color: var(--green); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="day-badge">DAY 03 · PRACTICE</div>
+  <h1><span class="py">Python</span> + <span class="java">Java</span> Questions 💪</h1>
+  <div class="meta">
+    <span>📦 Topics: List · Tuple · Set · Dict · OOP · File Handling</span>
+    <span>⏱ Est: 3–4 hrs total</span>
+    <span>🎯 Difficulty: 2/5</span>
+  </div>
+</div>
+
+<!-- LANGUAGE SWITCHER -->
+<div class="lang-switcher">
+  <button class="lang-btn active-py" id="btn-py" onclick="switchLang('py')">🐍 Python Questions (5)</button>
+  <button class="lang-btn" id="btn-java" onclick="switchLang('java')">☕ Java Questions (5)</button>
+</div>
+
+<!-- ═══════════════════════════════════ PYTHON ═══════════════════════════════════ -->
+<div class="lang-section visible" id="sec-py">
+
+  <div class="section-header py">
+    <div>
+      <h2>🐍 Python — Day 3</h2>
+      <p>5 questions · List, Tuple, Set, Dict, OOP, File Handling · Difficulty 2/5</p>
+    </div>
+  </div>
+
+  <div class="questions-grid">
+
+    <!-- PY Q1: LIST + FILE -->
+    <div class="q-card py">
+      <div class="q-header">
+        <div class="q-num py">01</div>
+        <div>
+          <div class="q-title">Daily Expense Tracker 💰</div>
+          <div class="tag-row">
+            <span class="tag tag-py">PYTHON</span>
+            <span class="tag tag-topic">LIST</span>
+            <span class="tag tag-topic">FILE</span>
+            <span class="tag tag-easy">EASY</span>
+            <span class="tag tag-time">~30 min</span>
+          </div>
+        </div>
+      </div>
+      <div class="q-body">
+        <div class="scenario-box">
+          <div class="scenario-label py">📖 Scenario</div>
+          <div class="scenario-text">
+            You want to track your daily expenses. Each expense is stored as a dictionary with <strong>"item"</strong> and <strong>"amount"</strong>. You need to save them to a file and load them back — just like a real expense app saves your data!
+          </div>
+        </div>
+        <div class="concept-box">
+          <strong>💡 New concept: File Handling</strong><br>
+          <code>open("file.txt", "w")</code> → write mode (creates file)<br>
+          <code>open("file.txt", "a")</code> → append mode (adds to existing)<br>
+          <code>open("file.txt", "r")</code> → read mode<br>
+          Always use <code>with open(...) as f:</code> — it auto-closes the file!
+        </div>
+        <div class="block-label">Starter Data</div>
+        <div class="code-block py">
+expenses = [
+    {<span class="st">"item"</span>: <span class="st">"Lunch"</span>,    <span class="st">"amount"</span>: <span class="num">120</span>},
+    {<span class="st">"item"</span>: <span class="st">"Bus"</span>,      <span class="st">"amount"</span>: <span class="num">30</span>},
+    {<span class="st">"item"</span>: <span class="st">"Coffee"</span>,  <span class="st">"amount"</span>: <span class="num">60</span>},
+    {<span class="st">"item"</span>: <span class="st">"Dinner"</span>,  <span class="st">"amount"</span>: <span class="num">200</span>},
+    {<span class="st">"item"</span>: <span class="st">"Snacks"</span>,  <span class="st">"amount"</span>: <span class="num">45</span>},
+]
+
+<span class="cm"># Write your functions below</span>
+        </div>
+        <div class="block-label" style="margin-top:16px;">Your Tasks</div>
+        <ul class="task-list py">
+          <li data-num="①">Write a <strong>save_expenses(expenses, filename)</strong> function that saves each expense as a line: <code>Lunch,120</code>
+            <span class="sub">Use "w" mode. Write item and amount separated by comma.</span>
+          </li>
+          <li data-num="②">Write a <strong>load_expenses(filename)</strong> function that reads the file back and returns a list of dicts
+            <span class="sub">Split each line by comma, convert amount to int</span>
+          </li>
+          <li data-num="③">Write a <strong>summary(expenses)</strong> function that returns: total spent, most expensive item, cheapest item
+            <span class="sub">Use max() and min() with key=lambda</span>
+          </li>
+          <li data-num="④">Save expenses to <code>expenses.txt</code>, load it back, and print the summary</li>
+        </ul>
+        <div class="expected py">
+          <div class="elabel">Expected Output</div>
+          Saved to expenses.txt!<br>
+          Loaded 5 expenses.<br>
+          Total spent: ₹455<br>
+          Most expensive: Dinner (₹200)<br>
+          Cheapest: Bus (₹30)
+        </div>
+        <div class="hint-box">
+          <div class="hlabel">💡 One Hint</div>
+          To write: <code>f.write(f"{e['item']},{e['amount']}\n")</code> for each expense.<br>
+          To read back: <code>line.strip().split(",")</code> gives you <code>["Lunch", "120"]</code>
+        </div>
+      </div>
+    </div>
+
+    <!-- PY Q2: TUPLE + DICT -->
+    <div class="q-card py">
+      <div class="q-header">
+        <div class="q-num py">02</div>
+        <div>
+          <div class="q-title">Movie Rating System 🎬</div>
+          <div class="tag-row">
+            <span class="tag tag-py">PYTHON</span>
+            <span class="tag tag-topic">TUPLE</span>
+            <span class="tag tag-topic">DICT</span>
+            <span class="tag tag-easy">EASY</span>
+            <span class="tag tag-time">~25 min</span>
+          </div>
+        </div>
+      </div>
+      <div class="q-body">
+        <div class="scenario-box">
+          <div class="scenario-label py">📖 Scenario</div>
+          <div class="scenario-text">
+            You are building a movie rating system like IMDb. Each movie is stored as a <strong>tuple</strong> — <code>(title, genre, rating)</code>. Tuples are used because movie data shouldn't change once recorded. You need to filter, group, and analyze them.
+          </div>
+        </div>
+        <div class="block-label">Starter Data</div>
+        <div class="code-block py">
+movies = [
+    (<span class="st">"Inception"</span>,    <span class="st">"Sci-Fi"</span>,  <span class="num">8.8</span>),
+    (<span class="st">"The Godfather"</span>, <span class="st">"Drama"</span>,   <span class="num">9.2</span>),
+    (<span class="st">"Interstellar"</span>,  <span class="st">"Sci-Fi"</span>,  <span class="num">8.6</span>),
+    (<span class="st">"Coco"</span>,          <span class="st">"Animation"</span>,<span class="num">8.4</span>),
+    (<span class="st">"Parasite"</span>,      <span class="st">"Drama"</span>,   <span class="num">8.6</span>),
+    (<span class="st">"Toy Story"</span>,     <span class="st">"Animation"</span>,<span class="num">8.3</span>),
+]
+<span class="cm"># movie[0]=title, movie[1]=genre, movie[2]=rating</span>
+        </div>
+        <div class="block-label" style="margin-top:16px;">Your Tasks</div>
+        <ul class="task-list py">
+          <li data-num="①">Find all movies with <strong>rating above 8.5</strong> — return their titles only</li>
+          <li data-num="②">Group movies by <strong>genre</strong> — return a dict: <code>{"Sci-Fi": [...], "Drama": [...]}</code>
+            <span class="sub">Each value is a list of movie titles in that genre</span>
+          </li>
+          <li data-num="③">Find the <strong>highest rated movie</strong> in each genre
+            <span class="sub">Return dict: <code>{"Sci-Fi": ("Inception", 8.8), ...}</code></span>
+          </li>
+          <li data-num="④">Calculate the <strong>average rating</strong> of all movies</li>
+        </ul>
+        <div class="expected py">
+          <div class="elabel">Expected Output</div>
+          Above 8.5: ['Inception', 'The Godfather', 'Interstellar', 'Parasite']<br>
+          Genre groups: {'Sci-Fi': ['Inception','Interstellar'], 'Drama': ['The Godfather','Parasite'], 'Animation': ['Coco','Toy Story']}<br>
+          Best per genre: {'Sci-Fi': ('Inception',8.8), 'Drama': ('The Godfather',9.2), 'Animation': ('Coco',8.4)}<br>
+          Average rating: 8.65
+        </div>
+        <div class="hint-box">
+          <div class="hlabel">💡 One Hint</div>
+          For grouping by genre, use <code>dict.setdefault(genre, []).append(title)</code> — this creates the key if it doesn't exist and appends to the list!
+        </div>
+      </div>
+    </div>
+
+    <!-- PY Q3: SET -->
+    <div class="q-card py">
+      <div class="q-header">
+        <div class="q-num py">03</div>
+        <div>
+          <div class="q-title">Course Enrollment Checker 🎓</div>
+          <div class="tag-row">
+            <span class="tag tag-py">PYTHON</span>
+            <span class="tag tag-topic">SET</span>
+            <span class="tag tag-topic">DICT</span>
+            <span class="tag tag-easy">EASY</span>
+            <span class="tag tag-time">~20 min</span>
+          </div>
+        </div>
+      </div>
+      <div class="q-body">
+        <div class="scenario-box">
+          <div class="scenario-label py">📖 Scenario</div>
+          <div class="scenario-text">
+            A university has students enrolled in different courses. Using sets, you can instantly find which students are in multiple courses, who is only in one course, and how many unique students there are — no loops needed!
+          </div>
+        </div>
+        <div class="block-label">Starter Data</div>
+        <div class="code-block py">
+python_class = {<span class="st">"Rahul"</span>, <span class="st">"Priya"</span>, <span class="st">"Arjun"</span>, <span class="st">"Sneha"</span>, <span class="st">"Karan"</span>}
+java_class   = {<span class="st">"Priya"</span>, <span class="st">"Arjun"</span>, <span class="st">"Vikram"</span>, <span class="st">"Neha"</span>}
+ml_class     = {<span class="st">"Sneha"</span>, <span class="st">"Vikram"</span>, <span class="st">"Rahul"</span>, <span class="st">"Divya"</span>}
+        </div>
+        <div class="block-label" style="margin-top:16px;">Your Tasks</div>
+        <ul class="task-list py">
+          <li data-num="①">Find students enrolled in <strong>both Python AND Java</strong></li>
+          <li data-num="②">Find students in <strong>Python only</strong> (not in Java or ML)</li>
+          <li data-num="③">Find <strong>all unique students</strong> across all 3 courses</li>
+          <li data-num="④">Find students enrolled in <strong>all 3 courses</strong> at once</li>
+          <li data-num="⑤">Count how many students are in <strong>exactly one course</strong>
+            <span class="sub">Hint: use symmetric difference or manual checking</span>
+          </li>
+        </ul>
+        <div class="expected py">
+          <div class="elabel">Expected Output</div>
+          Python ∩ Java: {'Priya', 'Arjun'}<br>
+          Python only: {'Karan', 'Rahul'} (not in Java or ML... wait Rahul is in ML! → {'Karan'})<br>
+          All students: {'Rahul','Priya','Arjun','Sneha','Karan','Vikram','Neha','Divya'}<br>
+          In all 3: set() (nobody!)<br>
+          In exactly 1 course: {'Karan', 'Neha', 'Divya'} → 3 students
+        </div>
+        <div class="hint-box">
+          <div class="hlabel">💡 One Hint</div>
+          "Python only" means in python_class but NOT in java_class and NOT in ml_class:<br>
+          <code>python_class - java_class - ml_class</code>
+        </div>
+      </div>
+    </div>
+
+    <!-- PY Q4: OOP -->
+    <div class="q-card py">
+      <div class="q-header">
+        <div class="q-num py">04</div>
+        <div>
+          <div class="q-title">Library Book System 📚</div>
+          <div class="tag-row">
+            <span class="tag tag-py">PYTHON</span>
+            <span class="tag tag-topic">OOP</span>
+            <span class="tag tag-topic">LIST</span>
+            <span class="tag tag-easy">EASY</span>
+            <span class="tag tag-time">~35 min</span>
+          </div>
+        </div>
+      </div>
+      <div class="q-body">
+        <div class="scenario-box">
+          <div class="scenario-label py">📖 Scenario</div>
+          <div class="scenario-text">
+            Build a simple library system. A <strong>Book</strong> class stores book info. A <strong>Library</strong> class manages a collection of books — you can add books, search by author, and check out (borrow) a book. If a book is already borrowed, show an error!
+          </div>
+        </div>
+        <div class="concept-box">
+          <strong>💡 New OOP concept: Composition</strong><br>
+          One class can contain objects of another class!<br>
+          <code>Library</code> has a list of <code>Book</code> objects — that's composition.<br>
+          It's like a school that contains students — school IS NOT a student, but it HAS students!
+        </div>
+        <div class="block-label">Starter Template</div>
+        <div class="code-block py">
+<span class="kw">class</span> <span class="fn">Book</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, title, author, pages):
+        <span class="kw">pass</span>  <span class="cm"># store title, author, pages, is_borrowed=False</span>
+
+    <span class="kw">def</span> <span class="fn">__str__</span>(self):
+        <span class="kw">pass</span>  <span class="cm"># return "Title by Author (pages pg)"</span>
+
+<span class="kw">class</span> <span class="fn">Library</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self):
+        self.books = []
+
+    <span class="kw">def</span> <span class="fn">add_book</span>(self, book): <span class="kw">pass</span>
+    <span class="kw">def</span> <span class="fn">search_by_author</span>(self, author): <span class="kw">pass</span>
+    <span class="kw">def</span> <span class="fn">checkout</span>(self, title): <span class="kw">pass</span>
+    <span class="kw">def</span> <span class="fn">return_book</span>(self, title): <span class="kw">pass</span>
+        </div>
+        <div class="block-label" style="margin-top:16px;">Your Tasks</div>
+        <ul class="task-list py">
+          <li data-num="①">Complete <strong>Book.__init__</strong> — store title, author, pages. Add <code>is_borrowed = False</code></li>
+          <li data-num="②">Complete <strong>Book.__str__</strong> — returns a readable string like <code>"Atomic Habits by James Clear (320 pg)"</code></li>
+          <li data-num="③">Complete <strong>Library.add_book</strong> — append book to self.books list</li>
+          <li data-num="④">Complete <strong>Library.search_by_author</strong> — return list of all books by that author</li>
+          <li data-num="⑤">Complete <strong>checkout</strong> — if not borrowed → mark as borrowed. If already borrowed → print "Already checked out!"
+            <span class="sub">Also complete return_book — reverse of checkout</span>
+          </li>
+        </ul>
+        <div class="expected py">
+          <div class="elabel">Expected Output</div>
+          lib.add_book(Book("Atomic Habits", "James Clear", 320))<br>
+          lib.checkout("Atomic Habits") → "Checked out: Atomic Habits"<br>
+          lib.checkout("Atomic Habits") → "Already checked out!"<br>
+          lib.return_book("Atomic Habits") → "Returned: Atomic Habits"<br>
+          lib.search_by_author("James Clear") → [Atomic Habits by James Clear (320 pg)]
+        </div>
+        <div class="hint-box">
+          <div class="hlabel">💡 One Hint</div>
+          In <code>checkout</code>, loop through <code>self.books</code> to find the book by title. Use <code>book.is_borrowed</code> to check status and set it to <code>True</code> when borrowed.
+        </div>
+      </div>
+    </div>
+
+    <!-- PY Q5: DICT + FILE -->
+    <div class="q-card py">
+      <div class="q-header">
+        <div class="q-num py">05</div>
+        <div>
+          <div class="q-title">Word Frequency Counter 📝</div>
+          <div class="tag-row">
+            <span class="tag tag-py">PYTHON</span>
+            <span class="tag tag-topic">DICT</span>
+            <span class="tag tag-topic">FILE</span>
+            <span class="tag tag-topic">LIST</span>
+            <span class="tag tag-easy">EASY</span>
+            <span class="tag tag-time">~25 min</span>
+          </div>
+        </div>
+      </div>
+      <div class="q-body">
+        <div class="scenario-box">
+          <div class="scenario-label py">📖 Scenario</div>
+          <div class="scenario-text">
+            You are building a tool that reads a paragraph from a file and counts how many times each word appears — like Google's word analysis tool. This combines file reading with dictionary counting!
+          </div>
+        </div>
+        <div class="block-label">Starter Code</div>
+        <div class="code-block py">
+<span class="cm"># First create sample.txt with this content:</span>
+text = <span class="st">"""python is great python is easy
+java is also great programming is fun
+python and java are both popular"""</span>
+
+<span class="kw">with</span> <span class="fn">open</span>(<span class="st">"sample.txt"</span>, <span class="st">"w"</span>) <span class="kw">as</span> f:
+    f.<span class="fn">write</span>(text)
+
+<span class="cm"># Now write these functions:</span>
+        </div>
+        <div class="block-label" style="margin-top:16px;">Your Tasks</div>
+        <ul class="task-list py">
+          <li data-num="①">Write <strong>count_words(filename)</strong> — reads file, returns dict of word frequencies
+            <span class="sub">Lowercase all words. Split by spaces. Count each word.</span>
+          </li>
+          <li data-num="②">Write <strong>top_n_words(freq_dict, n)</strong> — returns top N most frequent words as list of tuples
+            <span class="sub">Sort by count descending, return first n items</span>
+          </li>
+          <li data-num="③">Write <strong>words_appearing_once(freq_dict)</strong> — returns list of words that appear exactly once</li>
+          <li data-num="④">Save the frequency results back to <code>word_report.txt</code> — one word per line: <code>python: 3</code></li>
+        </ul>
+        <div class="expected py">
+          <div class="elabel">Expected Output</div>
+          count_words → {'python':3, 'is':4, 'great':2, 'easy':1, 'java':2, 'also':1, 'programming':1, 'fun':1, 'and':1, 'are':1, 'both':1, 'popular':1}<br>
+          top_3 → [('is',4), ('python',3), ('great',2)]<br>
+          appearing once → ['easy','also','programming','fun','and','are','both','popular']
+        </div>
+        <div class="hint-box">
+          <div class="hlabel">💡 One Hint</div>
+          For counting: <code>freq[word] = freq.get(word, 0) + 1</code> — this adds 1 to existing count or starts at 0 if word is new. No need to check if key exists!
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end python questions -->
+
+  <div class="footer">
+    <div class="footer-note">Python — click dot when solved ✓</div>
+    <div class="progress">
+      <div class="prog-dot" onclick="this.classList.toggle('solved')" title="PY Q1">P1</div>
+      <div class="prog-dot" onclick="this.classList.toggle('solved')" title="PY Q2">P2</div>
+      <div class="prog-dot" onclick="this.classList.toggle('solved')" title="PY Q3">P3</div>
+      <div class="prog-dot" onclick="this.classList.toggle('solved')" title="PY Q4">P4</div>
+      <div class="prog-dot" onclick="this.classList.toggle('solved')" title="PY Q5">P5</div>
+    </div>
+  </div>
+
+</div><!-- end python section -->
+
+<!-- ═══════════════════════════════════ JAVA ═══════════════════════════════════ -->
+<div class="lang-section" id="sec-java">
+
+  <div class="section-header java">
+    <div>
+      <h2>☕ Java — Day 3</h2>
+      <p>5 questions · ArrayList, HashMap, HashSet, OOP, File I/O · Difficulty 2/5</p>
+    </div>
+  </div>
+
+  <div class="questions-grid">
+
+    <!-- JAVA Q1: ArrayList -->
+    <div class="q-card java">
+      <div class="q-header">
+        <div class="q-num java">01</div>
+        <div>
+          <div class="q-title">Student Grade Manager 📝</div>
+          <div class="tag-row">
+            <span class="tag tag-java">JAVA</span>
+            <span class="tag tag-topic">ARRAYLIST</span>
+            <span class="tag tag-topic">HASHMAP</span>
+            <span class="tag tag-easy">EASY</span>
+            <span class="tag tag-time">~30 min</span>
+          </div>
+        </div>
+      </div>
+      <div class="q-body">
+        <div class="scenario-box">
+          <div class="scenario-label java">📖 Scenario</div>
+          <div class="scenario-text">
+            You are building a grade management system. Student names and marks are stored in a <strong>HashMap</strong>. You need to find the topper, calculate average, and get pass/fail lists — just like a school portal!
+          </div>
+        </div>
+        <div class="concept-box">
+          <strong>💡 Java equivalent of Python dict → HashMap</strong><br>
+          Python: <code>{"Rahul": 72}</code><br>
+          Java: <code>HashMap&lt;String, Integer&gt; grades = new HashMap&lt;&gt;();</code><br>
+          Add: <code>grades.put("Rahul", 72);</code><br>
+          Get: <code>grades.get("Rahul");</code><br>
+          Loop: <code>for (Map.Entry&lt;String,Integer&gt; e : grades.entrySet())</code>
+        </div>
+        <div class="block-label">Starter Code</div>
+        <div class="code-block java">
+<span class="kw">import</span> java.util.*;
+
+<span class="kw">public class</span> <span class="fnj">GradeManager</span> {
+    <span class="kw">public static void</span> <span class="fnj">main</span>(String[] args) {
+
+        HashMap&lt;String, Integer&gt; grades = <span class="kw">new</span> HashMap&lt;&gt;();
+        grades.<span class="fnj">put</span>(<span class="st">"Rahul"</span>,  <span class="num">72</span>);
+        grades.<span class="fnj">put</span>(<span class="st">"Priya"</span>,  <span class="num">85</span>);
+        grades.<span class="fnj">put</span>(<span class="st">"Arjun"</span>,  <span class="num">40</span>);
+        grades.<span class="fnj">put</span>(<span class="st">"Sneha"</span>,  <span class="num">91</span>);
+        grades.<span class="fnj">put</span>(<span class="st">"Vikram"</span>, <span class="num">55</span>);
+
+        <span class="cm">// Write your code here</span>
+    }
+}
+        </div>
+        <div class="block-label" style="margin-top:16px;">Your Tasks</div>
+        <ul class="task-list java">
+          <li data-num="①">Calculate and print the <strong>average marks</strong> of the class</li>
+          <li data-num="②">Print names of all students who <strong>passed</strong> (marks &gt;= 50)</li>
+          <li data-num="③">Print names of all students who <strong>failed</strong> (marks &lt; 50)</li>
+          <li data-num="④">Find and print the <strong>topper's name</strong> (highest marks)
+            <span class="sub">Loop through entrySet() and track the max manually</span>
+          </li>
+        </ul>
+        <div class="expected java">
+          <div class="elabel">Expected Output</div>
+          Average: 68.6<br>
+          Passed: [Rahul, Priya, Sneha, Vikram]<br>
+          Failed: [Arjun]<br>
+          Topper: Sneha with 91 marks
+        </div>
+        <div class="hint-box">
+          <div class="hlabel">💡 One Hint</div>
+          To loop through a HashMap: <code>for (Map.Entry&lt;String,Integer&gt; entry : grades.entrySet()) { entry.getKey(); entry.getValue(); }</code>
+        </div>
+      </div>
+    </div>
+
+    <!-- JAVA Q2: HashSet -->
+    <div class="q-card java">
+      <div class="q-header">
+        <div class="q-num java">02</div>
+        <div>
+          <div class="q-title">Common Friends Finder 👫</div>
+          <div class="tag-row">
+            <span class="tag tag-java">JAVA</span>
+            <span class="tag tag-topic">HASHSET</span>
+            <span class="tag tag-easy">EASY</span>
+            <span class="tag tag-time">~20 min</span>
+          </div>
+        </div>
+      </div>
+      <div class="q-body">
+        <div class="scenario-box">
+          <div class="scenario-label java">📖 Scenario</div>
+          <div class="scenario-text">
+            Same Instagram mutual friends concept — but in Java! <strong>HashSet</strong> is Java's equivalent of Python's set. It automatically removes duplicates and supports set operations like intersection and union.
+          </div>
+        </div>
+        <div class="concept-box">
+          <strong>💡 Java Set operations</strong><br>
+          Python <code>A &amp; B</code> → Java: <code>setA.retainAll(setB)</code> (modifies setA!)<br>
+          Python <code>A - B</code> → Java: <code>setA.removeAll(setB)</code> (modifies setA!)<br>
+          Python <code>A | B</code> → Java: <code>setA.addAll(setB)</code> (modifies setA!)<br>
+          <strong>Important:</strong> Always work on a COPY → <code>new HashSet&lt;&gt;(setA)</code>
+        </div>
+        <div class="block-label">Starter Code</div>
+        <div class="code-block java">
+<span class="kw">import</span> java.util.*;
+
+<span class="kw">public class</span> <span class="fnj">FriendFinder</span> {
+    <span class="kw">public static void</span> <span class="fnj">main</span>(String[] args) {
+
+        HashSet&lt;String&gt; rahulFriends = <span class="kw">new</span> HashSet&lt;&gt;(
+            Arrays.<span class="fnj">asList</span>(<span class="st">"Amit"</span>,<span class="st">"Priya"</span>,<span class="st">"Rohan"</span>,<span class="st">"Sneha"</span>,<span class="st">"Karan"</span>)
+        );
+        HashSet&lt;String&gt; priyaFriends = <span class="kw">new</span> HashSet&lt;&gt;(
+            Arrays.<span class="fnj">asList</span>(<span class="st">"Rohan"</span>,<span class="st">"Sneha"</span>,<span class="st">"Ankit"</span>,<span class="st">"Divya"</span>)
+        );
+
+        <span class="cm">// Write your code here — use copies!</span>
+    }
+}
+        </div>
+        <div class="block-label" style="margin-top:16px;">Your Tasks</div>
+        <ul class="task-list java">
+          <li data-num="①">Find <strong>common friends</strong> (intersection)
+            <span class="sub">Make a copy of rahulFriends first, then use retainAll(priyaFriends)</span>
+          </li>
+          <li data-num="②">Find friends that are <strong>only Rahul's</strong> (difference)</li>
+          <li data-num="③">Find <strong>all friends combined</strong> (union, no duplicates)</li>
+          <li data-num="④">Print total <strong>count of unique friends</strong></li>
+        </ul>
+        <div class="expected java">
+          <div class="elabel">Expected Output</div>
+          Common: [Rohan, Sneha]<br>
+          Only Rahul's: [Amit, Priya, Karan]<br>
+          All friends: [Amit, Priya, Rohan, Sneha, Karan, Ankit, Divya]<br>
+          Total unique: 7
+        </div>
+        <div class="hint-box">
+          <div class="hlabel">💡 One Hint</div>
+          Always copy before modifying: <code>HashSet&lt;String&gt; common = new HashSet&lt;&gt;(rahulFriends);</code> then <code>common.retainAll(priyaFriends);</code>. If you don't copy, you'll destroy the original set!
+        </div>
+      </div>
+    </div>
+
+    <!-- JAVA Q3: OOP Inheritance -->
+    <div class="q-card java">
+      <div class="q-header">
+        <div class="q-num java">03</div>
+        <div>
+          <div class="q-title">Simple Bank Account 🏦</div>
+          <div class="tag-row">
+            <span class="tag tag-java">JAVA</span>
+            <span class="tag tag-topic">OOP</span>
+            <span class="tag tag-topic">INHERITANCE</span>
+            <span class="tag tag-easy">EASY</span>
+            <span class="tag tag-time">~35 min</span>
+          </div>
+        </div>
+      </div>
+      <div class="q-body">
+        <div class="scenario-box">
+          <div class="scenario-label java">📖 Scenario</div>
+          <div class="scenario-text">
+            Build a bank account system in Java. A <strong>BankAccount</strong> class handles deposits and withdrawals. A <strong>SavingsAccount</strong> subclass adds interest logic. This is exactly like Python's class/inheritance — just different syntax!
+          </div>
+        </div>
+        <div class="concept-box">
+          <strong>💡 Python vs Java OOP comparison</strong><br>
+          Python: <code>class SavingsAccount(BankAccount):</code><br>
+          Java: <code>class SavingsAccount extends BankAccount</code><br><br>
+          Python: <code>super().__init__(name, balance)</code><br>
+          Java: <code>super(name, balance);</code><br><br>
+          Python: <code>raise Exception("msg")</code><br>
+          Java: <code>throw new Exception("msg");</code>
+        </div>
+        <div class="block-label">Starter Template</div>
+        <div class="code-block java">
+<span class="kw">public class</span> <span class="fnj">BankAccount</span> {
+    <span class="kw">protected</span> String name;
+    <span class="kw">protected double</span> balance;
+
+    <span class="kw">public</span> <span class="fnj">BankAccount</span>(String name, <span class="kw">double</span> balance) {
+        <span class="cm">// store name and balance</span>
+    }
+
+    <span class="kw">public void</span> <span class="fnj">deposit</span>(<span class="kw">double</span> amt)  { <span class="cm">/* add to balance */</span> }
+    <span class="kw">public void</span> <span class="fnj">withdraw</span>(<span class="kw">double</span> amt) { <span class="cm">/* subtract if enough */</span> }
+    <span class="kw">public void</span> <span class="fnj">display</span>()           { <span class="cm">/* print name + balance */</span> }
+}
+
+<span class="kw">class</span> <span class="fnj">SavingsAccount</span> <span class="kw">extends</span> <span class="fnj">BankAccount</span> {
+    <span class="kw">public</span> <span class="fnj">SavingsAccount</span>(String name, <span class="kw">double</span> balance) {
+        <span class="kw">super</span>(name, balance); <span class="cm">// call parent constructor</span>
+    }
+    <span class="kw">public void</span> <span class="fnj">addInterest</span>() { <span class="cm">/* add 5% interest */</span> }
+}
+        </div>
+        <div class="block-label" style="margin-top:16px;">Your Tasks</div>
+        <ul class="task-list java">
+          <li data-num="①">Complete <strong>BankAccount constructor</strong> — store name and balance using <code>this.name = name</code></li>
+          <li data-num="②">Complete <strong>deposit</strong> — add amt to balance and print "Deposited: X | Balance: Y"</li>
+          <li data-num="③">Complete <strong>withdraw</strong> — if amt &gt; balance print "Insufficient funds!", else subtract and print balance</li>
+          <li data-num="④">Complete <strong>display</strong> — print account holder name and current balance</li>
+          <li data-num="⑤">Complete <strong>SavingsAccount.addInterest</strong> — multiply balance by 1.05 and print new balance</li>
+        </ul>
+        <div class="expected java">
+          <div class="elabel">Expected Output</div>
+          acc.deposit(500) → Deposited: 500.0 | Balance: 1500.0<br>
+          acc.withdraw(200) → Withdrawn: 200.0 | Balance: 1300.0<br>
+          acc.withdraw(5000) → Insufficient funds!<br>
+          sav.addInterest() → Interest added! New balance: 2100.0
+        </div>
+        <div class="hint-box">
+          <div class="hlabel">💡 One Hint</div>
+          In Java, use <code>this.balance += amt</code> to add to the balance. The keyword <code>this</code> refers to the current object — same as Python's <code>self</code>!
+        </div>
+      </div>
+    </div>
+
+    <!-- JAVA Q4: ArrayList operations -->
+    <div class="q-card java">
+      <div class="q-header">
+        <div class="q-num java">04</div>
+        <div>
+          <div class="q-title">Cricket Score Tracker 🏏</div>
+          <div class="tag-row">
+            <span class="tag tag-java">JAVA</span>
+            <span class="tag tag-topic">ARRAYLIST</span>
+            <span class="tag tag-topic">COLLECTIONS</span>
+            <span class="tag tag-easy">EASY</span>
+            <span class="tag tag-time">~25 min</span>
+          </div>
+        </div>
+      </div>
+      <div class="q-body">
+        <div class="scenario-box">
+          <div class="scenario-label java">📖 Scenario</div>
+          <div class="scenario-text">
+            Build a cricket scorecard in Java. Player scores are stored in an <strong>ArrayList</strong> of custom <strong>Player</strong> objects. You need to find the highest scorer, filter 50+ scorers, and calculate the team total — same logic as Python but Java syntax!
+          </div>
+        </div>
+        <div class="concept-box">
+          <strong>💡 Python List vs Java ArrayList</strong><br>
+          Python: <code>scores = []</code> → <code>scores.append(x)</code><br>
+          Java: <code>ArrayList&lt;Player&gt; scores = new ArrayList&lt;&gt;();</code> → <code>scores.add(x);</code><br><br>
+          Python: <code>for p in scores:</code><br>
+          Java: <code>for (Player p : scores)</code>
+        </div>
+        <div class="block-label">Starter Code</div>
+        <div class="code-block java">
+<span class="kw">import</span> java.util.*;
+
+<span class="kw">class</span> <span class="fnj">Player</span> {
+    String name;
+    <span class="kw">int</span> runs;
+    <span class="kw">public</span> <span class="fnj">Player</span>(String name, <span class="kw">int</span> runs) {
+        <span class="kw">this</span>.name = name; <span class="kw">this</span>.runs = runs;
+    }
+}
+
+<span class="kw">public class</span> <span class="fnj">CricketTracker</span> {
+    <span class="kw">public static void</span> <span class="fnj">main</span>(String[] args) {
+        ArrayList&lt;Player&gt; team = <span class="kw">new</span> ArrayList&lt;&gt;();
+        team.<span class="fnj">add</span>(<span class="kw">new</span> <span class="fnj">Player</span>(<span class="st">"Rohit"</span>,   <span class="num">83</span>));
+        team.<span class="fnj">add</span>(<span class="kw">new</span> <span class="fnj">Player</span>(<span class="st">"Virat"</span>,   <span class="num">45</span>));
+        team.<span class="fnj">add</span>(<span class="kw">new</span> <span class="fnj">Player</span>(<span class="st">"Dhoni"</span>,   <span class="num">67</span>));
+        team.<span class="fnj">add</span>(<span class="kw">new</span> <span class="fnj">Player</span>(<span class="st">"Hardik"</span>,  <span class="num">32</span>));
+        team.<span class="fnj">add</span>(<span class="kw">new</span> <span class="fnj">Player</span>(<span class="st">"Shubman"</span>, <span class="num">91</span>));
+        <span class="cm">// Write your code here</span>
+    }
+}
+        </div>
+        <div class="block-label" style="margin-top:16px;">Your Tasks</div>
+        <ul class="task-list java">
+          <li data-num="①">Calculate and print the <strong>total runs</strong> of the team</li>
+          <li data-num="②">Find and print the <strong>highest scorer</strong> (name + runs)</li>
+          <li data-num="③">Print all players who scored <strong>50 or more runs</strong></li>
+          <li data-num="④">Calculate and print the <strong>team average</strong></li>
+        </ul>
+        <div class="expected java">
+          <div class="elabel">Expected Output</div>
+          Total runs: 318<br>
+          Highest scorer: Shubman - 91 runs<br>
+          50+ scorers: Rohit(83), Dhoni(67), Shubman(91)<br>
+          Team average: 63.6
+        </div>
+        <div class="hint-box">
+          <div class="hlabel">💡 One Hint</div>
+          To loop and find max manually: start with <code>Player highest = team.get(0);</code> then loop — if <code>p.runs &gt; highest.runs</code>, update <code>highest = p;</code>
+        </div>
+      </div>
+    </div>
+
+    <!-- JAVA Q5: File I/O -->
+    <div class="q-card java">
+      <div class="q-header">
+        <div class="q-num java">05</div>
+        <div>
+          <div class="q-title">Student Record File Writer 📁</div>
+          <div class="tag-row">
+            <span class="tag tag-java">JAVA</span>
+            <span class="tag tag-topic">FILE I/O</span>
+            <span class="tag tag-topic">OOP</span>
+            <span class="tag tag-easy">EASY</span>
+            <span class="tag tag-time">~30 min</span>
+          </div>
+        </div>
+      </div>
+      <div class="q-body">
+        <div class="scenario-box">
+          <div class="scenario-label java">📖 Scenario</div>
+          <div class="scenario-text">
+            Write a program that saves student records to a file and reads them back. In Java, file handling uses <strong>FileWriter</strong> and <strong>BufferedReader</strong> — more verbose than Python but same idea. Write once, read many times!
+          </div>
+        </div>
+        <div class="concept-box">
+          <strong>💡 Python vs Java File Handling</strong><br>
+          Python write: <code>with open("f.txt","w") as f: f.write(text)</code><br>
+          Java write: <code>FileWriter fw = new FileWriter("f.txt"); fw.write(text); fw.close();</code><br><br>
+          Python read: <code>with open("f.txt","r") as f: lines = f.readlines()</code><br>
+          Java read: <code>BufferedReader br = new BufferedReader(new FileReader("f.txt"));</code><br>
+          Then: <code>String line = br.readLine();</code> in a loop until null
+        </div>
+        <div class="block-label">Starter Template</div>
+        <div class="code-block java">
+<span class="kw">import</span> java.io.*;
+<span class="kw">import</span> java.util.*;
+
+<span class="kw">public class</span> <span class="fnj">StudentFileManager</span> {
+
+    <span class="kw">static</span> String[][] students = {
+        {<span class="st">"Rahul"</span>, <span class="st">"72"</span>},
+        {<span class="st">"Priya"</span>, <span class="st">"85"</span>},
+        {<span class="st">"Arjun"</span>, <span class="st">"40"</span>},
+        {<span class="st">"Sneha"</span>, <span class="st">"91"</span>}
+    };
+
+    <span class="kw">public static void</span> <span class="fnj">saveToFile</span>(String filename) <span class="kw">throws</span> IOException {
+        <span class="cm">// Write each student as "Name,Marks" on each line</span>
+    }
+
+    <span class="kw">public static void</span> <span class="fnj">readFromFile</span>(String filename) <span class="kw">throws</span> IOException {
+        <span class="cm">// Read each line, split by comma, print name and marks</span>
+    }
+
+    <span class="kw">public static void</span> <span class="fnj">main</span>(String[] args) <span class="kw">throws</span> IOException {
+        <span class="fnj">saveToFile</span>(<span class="st">"students.txt"</span>);
+        <span class="fnj">readFromFile</span>(<span class="st">"students.txt"</span>);
+    }
+}
+        </div>
+        <div class="block-label" style="margin-top:16px;">Your Tasks</div>
+        <ul class="task-list java">
+          <li data-num="①">Complete <strong>saveToFile</strong> — write each student as <code>Rahul,72</code> on a new line using FileWriter</li>
+          <li data-num="②">Complete <strong>readFromFile</strong> — read each line using BufferedReader, split by comma, print name and marks</li>
+          <li data-num="③">In <strong>main</strong>, after reading, also print: total students count, and the name of the student with highest marks
+            <span class="sub">You'll need to parse marks to int using Integer.parseInt()</span>
+          </li>
+        </ul>
+        <div class="expected java">
+          <div class="elabel">Expected Output</div>
+          Saved 4 students to students.txt<br>
+          --- Reading from file ---<br>
+          Rahul: 72 marks<br>
+          Priya: 85 marks<br>
+          Arjun: 40 marks<br>
+          Sneha: 91 marks<br>
+          Total students: 4 | Topper: Sneha (91)
+        </div>
+        <div class="hint-box">
+          <div class="hlabel">💡 One Hint</div>
+          For FileWriter: <code>FileWriter fw = new FileWriter(filename); fw.write(name + "," + marks + "\n"); fw.close();</code><br>
+          For BufferedReader: <code>String line; while ((line = br.readLine()) != null) { String[] parts = line.split(","); }</code>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end java questions -->
+
+  <div class="footer">
+    <div class="footer-note">Java — click dot when solved ✓</div>
+    <div class="progress">
+      <div class="prog-dot" onclick="this.classList.toggle('solved')" title="J1">J1</div>
+      <div class="prog-dot" onclick="this.classList.toggle('solved')" title="J2">J2</div>
+      <div class="prog-dot" onclick="this.classList.toggle('solved')" title="J3">J3</div>
+      <div class="prog-dot" onclick="this.classList.toggle('solved')" title="J4">J4</div>
+      <div class="prog-dot" onclick="this.classList.toggle('solved')" title="J5">J5</div>
+    </div>
+  </div>
+
+</div><!-- end java section -->
+
+<script>
+  function switchLang(lang) {
+    document.querySelectorAll('.lang-section').forEach(s => s.classList.remove('visible'));
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active-py','active-java'));
+    document.getElementById('sec-' + lang).classList.add('visible');
+    document.getElementById('btn-' + lang).classList.add('active-' + lang);
+  }
+</script>
+</body>
+</html>
