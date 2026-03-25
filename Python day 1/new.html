@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Practice — Day 1 · Python & Java</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --border: #21262d;
+    --accent: #58a6ff;
+    --green: #3fb950;
+    --yellow: #d29922;
+    --purple: #bc8cff;
+    --orange: #f0883e;
+    --text: #c9d1d9;
+    --muted: #484f58;
+    --ink: #e6edf3;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    padding: 40px 20px;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    max-width: 960px;
+    margin: 0 auto 32px;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 20px;
+  }
+
+  .day-badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #0d1117;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    padding: 4px 14px;
+    border-radius: 20px;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+
+  h1 { font-size: 2.4rem; font-weight: 800; color: var(--ink); line-height: 1.1; }
+  h1 span { color: var(--accent); }
+
+  .meta {
+    margin-top: 10px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    display: flex; gap: 20px; flex-wrap: wrap;
+  }
+
+  /* ── LANGUAGE TOGGLE ── */
+  .lang-toggle {
+    display: flex;
+    gap: 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    width: fit-content;
+    margin: 0 auto 36px;
+  }
+
+  .lang-btn {
+    padding: 11px 32px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--muted);
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .lang-btn.active-py {
+    background: #1a2e4a;
+    color: var(--accent);
+    border-right: 1px solid var(--border);
+  }
+
+  .lang-btn.active-java {
+    background: #2a1e10;
+    color: var(--orange);
+  }
+
+  .lang-btn:not(.active-py):not(.active-java):hover {
+    color: var(--text);
+    background: #1c2128;
+  }
+
+  .lang-pill {
+    display: inline-block;
+    font-size: 0.6rem;
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-weight: 700;
+  }
+  .lang-btn.active-py .lang-pill   { background: var(--accent); color: #0d1117; }
+  .lang-btn.active-java .lang-pill { background: var(--orange); color: #0d1117; }
+
+  /* ── PANELS ── */
+  .panel { display: none; max-width: 960px; margin: 0 auto; }
+  .panel.active { display: block; }
+
+  /* ── GRID ── */
+  .questions-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  /* ── CARD ── */
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .q-card:hover { transform: translateY(-2px); }
+  .panel-py .q-card:hover   { border-color: var(--accent); }
+  .panel-java .q-card:hover { border-color: var(--orange); }
+
+  .q-header {
+    display: flex; align-items: center; gap: 16px;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    background: #1c2128;
+  }
+
+  .q-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.8rem; font-weight: 700;
+    line-height: 1; min-width: 36px;
+  }
+  .panel-py   .q-num { color: var(--accent); }
+  .panel-java .q-num { color: var(--orange); }
+
+  .q-meta { flex: 1; }
+  .q-title { font-size: 1.1rem; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+
+  .tag-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag {
+    display: inline-block; padding: 2px 10px; border-radius: 20px;
+    font-size: 0.68rem; font-weight: 700;
+    font-family: 'Space Mono', monospace;
+  }
+  .tag-topic-py   { background: #1f3a5f; color: var(--accent); }
+  .tag-topic-java { background: #3a2010; color: var(--orange); }
+  .tag-easy       { background: #1a3a1a; color: var(--green); }
+  .tag-time       { background: #2a2216; color: var(--yellow); }
+
+  .q-body { padding: 24px; }
+
+  /* ── SCENARIO ── */
+  .scenario-box {
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+  }
+  .panel-py   .scenario-box { background: #1a1f2e; border: 1px solid #2a3a5a; }
+  .panel-java .scenario-box { background: #1e1710; border: 1px solid #3a2a10; }
+
+  .scenario-label {
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: 'Space Mono', monospace; margin-bottom: 8px;
+  }
+  .panel-py   .scenario-label { color: var(--accent); }
+  .panel-java .scenario-label { color: var(--orange); }
+
+  .scenario-text { font-size: 0.93rem; line-height: 1.8; color: #b0b8cc; }
+  .scenario-text strong { color: var(--ink); }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.75;
+    overflow-x: auto;
+    margin: 14px 0;
+    white-space: pre;
+  }
+  .panel-py   .code-block { border-left: 3px solid var(--accent); }
+  .panel-java .code-block { border-left: 3px solid var(--orange); }
+
+  .kw  { color: #ff7b72; }
+  .fn  { color: var(--accent); }
+  .fn2 { color: var(--orange); }
+  .st  { color: var(--green); }
+  .cm  { color: #484f58; font-style: italic; }
+  .num { color: var(--yellow); }
+  .tp  { color: var(--purple); }
+
+  .block-label {
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--muted);
+    font-family: 'Space Mono', monospace; margin-bottom: 6px;
+  }
+
+  /* ── TASK LIST ── */
+  .task-list { list-style: none; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 20px; }
+  .task-list li {
+    padding: 12px 16px 12px 48px;
+    position: relative;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  .task-list li:last-child { border-bottom: none; }
+  .task-list li::before {
+    content: attr(data-num);
+    position: absolute; left: 14px; top: 13px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.78rem; font-weight: 700;
+  }
+  .panel-py   .task-list li::before { color: var(--accent); }
+  .panel-java .task-list li::before { color: var(--orange); }
+  .task-list li .sub {
+    font-size: 0.82rem; color: var(--muted);
+    margin-top: 4px; display: block;
+  }
+
+  /* ── EXPECTED OUTPUT ── */
+  .expected {
+    padding: 14px 18px;
+    background: #1a2e1a;
+    border-left: 3px solid var(--green);
+    border-radius: 0 8px 8px 0;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.82rem; color: var(--green);
+    line-height: 1.7; margin-bottom: 20px;
+  }
+  .expected .elabel {
+    font-size: 0.68rem; letter-spacing: 1px;
+    text-transform: uppercase; margin-bottom: 6px;
+    font-weight: 700; color: #2ea043;
+  }
+
+  /* ── HINT ── */
+  .hint-box {
+    background: #1e1a10;
+    border: 1px solid #3a3010;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.86rem;
+    color: #b8a060;
+    line-height: 1.65;
+  }
+  .hint-box .hlabel {
+    font-size: 0.68rem; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase;
+    color: var(--yellow); margin-bottom: 6px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  hr.div { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+
+  /* ── FOOTER ── */
+  .footer {
+    max-width: 960px; margin: 40px auto 0;
+    padding-top: 20px; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between;
+    align-items: center; flex-wrap: wrap; gap: 12px;
+  }
+  .footer-note { font-family: 'Space Mono', monospace; font-size: 0.75rem; color: var(--muted); }
+  .progress { display: flex; gap: 8px; }
+  .prog-dot {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.72rem; font-weight: 700;
+    font-family: 'Space Mono', monospace;
+    cursor: pointer; transition: all 0.2s;
+    color: var(--muted); background: var(--card);
+  }
+  .prog-dot.solved-py   { background: var(--accent); color: #0d1117; border-color: var(--accent); }
+  .prog-dot.solved-java { background: var(--orange); color: #0d1117; border-color: var(--orange); }
+  #py-footer   .prog-dot:hover { border-color: var(--accent); color: var(--accent); }
+  #java-footer .prog-dot:hover { border-color: var(--orange); color: var(--orange); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="day-badge">DAY 01 · PRACTICE</div>
+  <h1>5 Questions — <span>Try It Yourself</span> 💪</h1>
+  <div class="meta">
+    <span>📦 Topics: Collections · OOP · Data Structures</span>
+    <span>⏱ Est: 1.5–2.5 hrs total</span>
+    <span>🎯 Difficulty: 2 / 5</span>
+  </div>
+</div>
+
+<!-- ── LANGUAGE TOGGLE ── -->
+<div class="lang-toggle" id="langToggle">
+  <button class="lang-btn active-py" id="btn-py" onclick="switchLang('py')">
+    🐍 Python <span class="lang-pill">ACTIVE</span>
+  </button>
+  <button class="lang-btn" id="btn-java" onclick="switchLang('java')">
+    ☕ Java <span class="lang-pill" style="background:#333;color:#999;">SWITCH</span>
+  </button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     PYTHON PANEL
+═══════════════════════════════════════════════════════ -->
+<div class="panel panel-py active" id="panel-py">
+<div class="questions-grid">
+
+  <!-- ── PY Q1 ── -->
+  <div class="q-card">
+    <div class="q-header">
+      <div class="q-num">01</div>
+      <div class="q-meta">
+        <div class="q-title">Student Marks Manager 📝</div>
+        <div class="tag-row">
+          <span class="tag tag-topic-py">LIST</span>
+          <span class="tag tag-topic-py">DICT</span>
+          <span class="tag tag-easy">EASY</span>
+          <span class="tag tag-time">~25 min</span>
+        </div>
+      </div>
+    </div>
+    <div class="q-body">
+      <div class="scenario-box">
+        <div class="scenario-label">📖 Scenario</div>
+        <div class="scenario-text">
+          You are a teacher with a list of students and their marks. Each student is stored as a dictionary with two keys: <strong>"name"</strong> and <strong>"marks"</strong>. Write a program that automatically calculates the class results.
+        </div>
+      </div>
+      <div class="block-label">Starter Code</div>
+      <div class="code-block">students = [
+    {<span class="st">"name"</span>: <span class="st">"Rahul"</span>,  <span class="st">"marks"</span>: <span class="num">72</span>},
+    {<span class="st">"name"</span>: <span class="st">"Priya"</span>,  <span class="st">"marks"</span>: <span class="num">85</span>},
+    {<span class="st">"name"</span>: <span class="st">"Arjun"</span>,  <span class="st">"marks"</span>: <span class="num">40</span>},
+    {<span class="st">"name"</span>: <span class="st">"Sneha"</span>,  <span class="st">"marks"</span>: <span class="num">91</span>},
+    {<span class="st">"name"</span>: <span class="st">"Vikram"</span>, <span class="st">"marks"</span>: <span class="num">55</span>},
+]
+
+<span class="cm"># Write your code below</span></div>
+      <div class="block-label" style="margin-top:18px;">Your Tasks</div>
+      <ul class="task-list">
+        <li data-num="①">Calculate the <strong>average marks</strong> of the whole class
+          <span class="sub">Add up all marks, then divide by number of students</span>
+        </li>
+        <li data-num="②">Make a list of <strong>students who passed</strong> (marks >= 50)
+          <span class="sub">Return only their names, not the whole dictionary</span>
+        </li>
+        <li data-num="③">Make a list of <strong>students who failed</strong> (marks &lt; 50)
+          <span class="sub">Return only their names</span>
+        </li>
+        <li data-num="④">Print the <strong>topper's name</strong> — student with the highest marks</li>
+      </ul>
+      <div class="expected">
+        <div class="elabel">Expected Output</div>
+        Average: 68.6<br>
+        Pass: ['Rahul', 'Priya', 'Sneha', 'Vikram']<br>
+        Fail: ['Arjun']<br>
+        Topper: Sneha (91 marks)
+      </div>
+      <div class="hint-box">
+        <div class="hlabel">💡 One Hint</div>
+        Use <code>for s in students:</code> to loop. Access each student's marks with <code>s["marks"]</code> and name with <code>s["name"]</code>.
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PY Q2 ── -->
+  <div class="q-card">
+    <div class="q-header">
+      <div class="q-num">02</div>
+      <div class="q-meta">
+        <div class="q-title">Cricket Score Tracker 🏏</div>
+        <div class="tag-row">
+          <span class="tag tag-topic-py">TUPLE</span>
+          <span class="tag tag-topic-py">LIST</span>
+          <span class="tag tag-easy">EASY</span>
+          <span class="tag tag-time">~20 min</span>
+        </div>
+      </div>
+    </div>
+    <div class="q-body">
+      <div class="scenario-box">
+        <div class="scenario-label">📖 Scenario</div>
+        <div class="scenario-text">
+          You are building a cricket scorecard app. Each player's score is stored as a <strong>tuple</strong> — <strong>(player_name, runs)</strong>. Tuples are used because a match score is fixed and should never change after recording.
+        </div>
+      </div>
+      <div class="block-label">Starter Code</div>
+      <div class="code-block">scores = [
+    (<span class="st">"Rohit"</span>,   <span class="num">83</span>),
+    (<span class="st">"Virat"</span>,   <span class="num">45</span>),
+    (<span class="st">"Dhoni"</span>,   <span class="num">67</span>),
+    (<span class="st">"Hardik"</span>,  <span class="num">32</span>),
+    (<span class="st">"Bumrah"</span>,  <span class="num">12</span>),
+    (<span class="st">"Shubman"</span>, <span class="num">91</span>),
+]
+<span class="cm"># scores[0] = ("Rohit", 83)</span>
+<span class="cm"># scores[0][0] = "Rohit",  scores[0][1] = 83</span>
+
+<span class="cm"># Write your code below</span></div>
+      <div class="block-label" style="margin-top:18px;">Your Tasks</div>
+      <ul class="task-list">
+        <li data-num="①">Calculate the <strong>total runs</strong> scored by the whole team</li>
+        <li data-num="②">Find the <strong>highest scorer</strong> — print their name and runs</li>
+        <li data-num="③">List all players who scored <strong>50 or more runs</strong>
+          <span class="sub">Return the full tuples (name, runs) for these players</span>
+        </li>
+        <li data-num="④">Calculate the <strong>team average</strong> (total / number of players)</li>
+      </ul>
+      <div class="expected">
+        <div class="elabel">Expected Output</div>
+        Total runs: 330<br>
+        Highest scorer: Shubman - 91 runs<br>
+        50+ scorers: [('Rohit', 83), ('Dhoni', 67), ('Shubman', 91)]<br>
+        Team average: 55.0
+      </div>
+      <div class="hint-box">
+        <div class="hlabel">💡 One Hint</div>
+        In each tuple, index <code>[0]</code> is the name and index <code>[1]</code> is the runs. You can also unpack like this: <code>for name, runs in scores:</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PY Q3 ── -->
+  <div class="q-card">
+    <div class="q-header">
+      <div class="q-num">03</div>
+      <div class="q-meta">
+        <div class="q-title">Common Friends Finder 👫</div>
+        <div class="tag-row">
+          <span class="tag tag-topic-py">SET</span>
+          <span class="tag tag-easy">EASY</span>
+          <span class="tag tag-time">~20 min</span>
+        </div>
+      </div>
+    </div>
+    <div class="q-body">
+      <div class="scenario-box">
+        <div class="scenario-label">📖 Scenario</div>
+        <div class="scenario-text">
+          Think of Instagram's <strong>"Mutual Friends"</strong> feature. Two people each have a friend list. You need to find who they share, who is exclusive to one person, and the full combined list. Sets are perfect here — they <strong>automatically remove duplicates</strong>!
+        </div>
+      </div>
+      <div class="block-label">Starter Code</div>
+      <div class="code-block">rahul_friends = {<span class="st">"Amit"</span>, <span class="st">"Priya"</span>, <span class="st">"Rohan"</span>, <span class="st">"Sneha"</span>, <span class="st">"Karan"</span>}
+priya_friends = {<span class="st">"Rohan"</span>, <span class="st">"Sneha"</span>, <span class="st">"Ankit"</span>, <span class="st">"Divya"</span>}
+
+<span class="cm"># {} with no key:value = SET (not a dictionary!)</span>
+<span class="cm"># Write your code below</span></div>
+      <div class="block-label" style="margin-top:18px;">Your Tasks</div>
+      <ul class="task-list">
+        <li data-num="①">Find <strong>common friends</strong> — friends that BOTH have
+          <span class="sub">Use the &amp; operator</span>
+        </li>
+        <li data-num="②">Find friends that are <strong>only Rahul's</strong> — Priya doesn't have them
+          <span class="sub">Use the - operator</span>
+        </li>
+        <li data-num="③">Make a <strong>combined list</strong> of ALL friends — no duplicates
+          <span class="sub">Use the | operator</span>
+        </li>
+        <li data-num="④">Print the <strong>total count</strong> of unique friends</li>
+      </ul>
+      <div class="expected">
+        <div class="elabel">Expected Output</div>
+        Common: {'Rohan', 'Sneha'}<br>
+        Only Rahul's: {'Amit', 'Priya', 'Karan'}<br>
+        All friends: {'Amit', 'Priya', 'Rohan', 'Sneha', 'Karan', 'Ankit', 'Divya'}<br>
+        Total unique: 7
+      </div>
+      <div class="hint-box">
+        <div class="hlabel">💡 One Hint</div>
+        Sets have 3 built-in operators: <code>&amp;</code> = common, <code>-</code> = only left side, <code>|</code> = everything combined. No loops needed!
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PY Q4 ── -->
+  <div class="q-card">
+    <div class="q-header">
+      <div class="q-num">04</div>
+      <div class="q-meta">
+        <div class="q-title">Phone Book Manager 📱</div>
+        <div class="tag-row">
+          <span class="tag tag-topic-py">DICTIONARY</span>
+          <span class="tag tag-easy">EASY</span>
+          <span class="tag tag-time">~25 min</span>
+        </div>
+      </div>
+    </div>
+    <div class="q-body">
+      <div class="scenario-box">
+        <div class="scenario-label">📖 Scenario</div>
+        <div class="scenario-text">
+          A phone contact list is basically a <strong>dictionary</strong> — each name maps to a number. In Python, a dictionary stores <strong>key → value</strong> pairs. You search by name (key) and instantly get the number (value) — no looping through everything!
+        </div>
+      </div>
+      <div class="block-label">Starter Code</div>
+      <div class="code-block">phone_book = {
+    <span class="st">"Rahul"</span>:  <span class="st">"9876543210"</span>,
+    <span class="st">"Priya"</span>:  <span class="st">"9123456789"</span>,
+    <span class="st">"Arjun"</span>:  <span class="st">"9988776655"</span>,
+}
+
+<span class="cm"># Write your code below — complete each task one by one</span></div>
+      <div class="block-label" style="margin-top:18px;">Your Tasks</div>
+      <ul class="task-list">
+        <li data-num="①"><strong>Add</strong> a new contact: "Sneha" → "9001122334"</li>
+        <li data-num="②"><strong>Search</strong> for "Priya" — print her number if she exists
+          <span class="sub">Check if she exists before accessing, to avoid errors</span>
+        </li>
+        <li data-num="③"><strong>Delete</strong> "Arjun" from the phone book</li>
+        <li data-num="④"><strong>Print all contacts</strong> in alphabetical order</li>
+        <li data-num="⑤"><strong>Search for "Virat"</strong> — if not found, print "Contact not found!" without crashing
+          <span class="sub">There is a safe dictionary method for this!</span>
+        </li>
+      </ul>
+      <div class="expected">
+        <div class="elabel">Expected Output</div>
+        Sneha added!<br>
+        Priya's number: 9123456789<br>
+        Arjun deleted!<br>
+        All contacts: Priya | Rahul | Sneha<br>
+        Searching Virat... Contact not found!
+      </div>
+      <div class="hint-box">
+        <div class="hlabel">💡 One Hint</div>
+        For Task 5, using <code>phone_book["Virat"]</code> will crash if Virat doesn't exist. Use <code>phone_book.get("Virat", "Contact not found!")</code> instead — it returns the default value safely.
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PY Q5 ── -->
+  <div class="q-card">
+    <div class="q-header">
+      <div class="q-num">05</div>
+      <div class="q-meta">
+        <div class="q-title">Simple Student Class 🎓</div>
+        <div class="tag-row">
+          <span class="tag tag-topic-py">OOP</span>
+          <span class="tag tag-easy">EASY</span>
+          <span class="tag tag-time">~30 min</span>
+        </div>
+      </div>
+    </div>
+    <div class="q-body">
+      <div class="scenario-box">
+        <div class="scenario-label">📖 Scenario</div>
+        <div class="scenario-text">
+          Instead of writing separate code for each student, create a <strong>Class</strong> — a blueprint. Then create individual student <strong>objects</strong> from it. A <strong>Topper</strong> subclass inherits everything from Student and adds scholarship logic. This is the core idea of OOP!
+        </div>
+      </div>
+      <div class="block-label">Starter Code</div>
+      <div class="code-block"><span class="kw">class</span> <span class="fn">Student</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, name, roll_no, marks):
+        <span class="kw">pass</span>   <span class="cm"># store name, roll_no, marks using self</span>
+
+    <span class="kw">def</span> <span class="fn">get_grade</span>(self):
+        <span class="kw">pass</span>   <span class="cm"># return 'A', 'B', or 'C'</span>
+
+    <span class="kw">def</span> <span class="fn">display</span>(self):
+        <span class="kw">pass</span>   <span class="cm"># print name, roll no, marks, grade</span>
+
+
+<span class="kw">class</span> <span class="fn">Topper</span>(<span class="fn">Student</span>):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, name, roll_no, marks):
+        <span class="kw">pass</span>   <span class="cm"># call super().__init__ here</span>
+
+    <span class="kw">def</span> <span class="fn">get_scholarship</span>(self):
+        <span class="kw">pass</span>   <span class="cm"># return scholarship amount</span></div>
+      <div class="block-label" style="margin-top:18px;">Your Tasks</div>
+      <ul class="task-list">
+        <li data-num="①">Fill <code>__init__</code> — store name, roll_no, marks using <code>self</code></li>
+        <li data-num="②">Fill <code>get_grade()</code> — return "A" if marks&gt;=80, "B" if marks&gt;=60, else "C"</li>
+        <li data-num="③">Fill <code>display()</code> — print all info neatly, call <code>self.get_grade()</code> inside it</li>
+        <li data-num="④">Fill <code>Topper.__init__</code> — call <code>super().__init__()</code> so it inherits from Student</li>
+        <li data-num="⑤">Fill <code>get_scholarship()</code> — "₹10,000" if marks&gt;=90, else "No scholarship"</li>
+      </ul>
+      <div class="expected">
+        <div class="elabel">Expected Output</div>
+        s1 = Student("Rahul", 101, 75) → s1.display()<br>
+        Rahul | Roll: 101 | Marks: 75 | Grade: B<br><br>
+        t1 = Topper("Sneha", 102, 95) → t1.display()<br>
+        Sneha | Roll: 102 | Marks: 95 | Grade: A<br>
+        t1.get_scholarship() → ₹10,000
+      </div>
+      <div class="hint-box">
+        <div class="hlabel">💡 One Hint</div>
+        Every method in a class needs <code>self</code> as its first parameter. <code>self.name = name</code> saves the value to the object. In Topper, don't forget <code>super().__init__(name, roll_no, marks)</code> — otherwise name/marks won't be set!
+      </div>
+    </div>
+  </div>
+
+</div><!-- /questions-grid -->
+
+<div class="footer" id="py-footer">
+  <div class="footer-note">Click a dot when solved ✓</div>
+  <div class="progress">
+    <div class="prog-dot" onclick="toggle(this,'py')">1</div>
+    <div class="prog-dot" onclick="toggle(this,'py')">2</div>
+    <div class="prog-dot" onclick="toggle(this,'py')">3</div>
+    <div class="prog-dot" onclick="toggle(this,'py')">4</div>
+    <div class="prog-dot" onclick="toggle(this,'py')">5</div>
+  </div>
+</div>
+</div><!-- /panel-py -->
+
+
+<!-- ═══════════════════════════════════════════════════════
+     JAVA PANEL
+═══════════════════════════════════════════════════════ -->
+<div class="panel panel-java" id="panel-java">
+<div class="questions-grid">
+
+  <!-- ── JAVA Q1 ── -->
+  <div class="q-card">
+    <div class="q-header">
+      <div class="q-num">01</div>
+      <div class="q-meta">
+        <div class="q-title">Student Marks Manager 📝</div>
+        <div class="tag-row">
+          <span class="tag tag-topic-java">ARRAYLIST</span>
+          <span class="tag tag-topic-java">HASHMAP</span>
+          <span class="tag tag-easy">EASY</span>
+          <span class="tag tag-time">~25 min</span>
+        </div>
+      </div>
+    </div>
+    <div class="q-body">
+      <div class="scenario-box">
+        <div class="scenario-label">📖 Scenario</div>
+        <div class="scenario-text">
+          You are a teacher with a list of students and their marks. Each student's data is stored in a <strong>String[] array</strong> (name at index 0, marks at index 1). Use an <strong>ArrayList</strong> to hold all students. Write a program that automatically calculates class results.
+        </div>
+      </div>
+      <div class="block-label">Starter Code</div>
+      <div class="code-block"><span class="kw">import</span> java.util.*;
+
+<span class="kw">public class</span> <span class="fn2">MarksManager</span> {
+    <span class="kw">public static void</span> <span class="fn2">main</span>(String[] args) {
+
+        ArrayList&lt;String[]&gt; students = <span class="kw">new</span> ArrayList&lt;&gt;();
+        students.add(<span class="kw">new</span> String[]{<span class="st">"Rahul"</span>,  <span class="st">"72"</span>});
+        students.add(<span class="kw">new</span> String[]{<span class="st">"Priya"</span>,  <span class="st">"85"</span>});
+        students.add(<span class="kw">new</span> String[]{<span class="st">"Arjun"</span>,  <span class="st">"40"</span>});
+        students.add(<span class="kw">new</span> String[]{<span class="st">"Sneha"</span>,  <span class="st">"91"</span>});
+        students.add(<span class="kw">new</span> String[]{<span class="st">"Vikram"</span>, <span class="st">"55"</span>});
+
+        <span class="cm">// Write your code below</span>
+    }
+}</div>
+      <div class="block-label" style="margin-top:18px;">Your Tasks</div>
+      <ul class="task-list">
+        <li data-num="①">Calculate the <strong>average marks</strong> of the whole class
+          <span class="sub">Use Integer.parseInt(s[1]) to convert String marks to int</span>
+        </li>
+        <li data-num="②">Make a list of <strong>students who passed</strong> (marks &gt;= 50)
+          <span class="sub">Print only their names using s[0]</span>
+        </li>
+        <li data-num="③">Make a list of <strong>students who failed</strong> (marks &lt; 50)
+          <span class="sub">Print only their names</span>
+        </li>
+        <li data-num="④">Print the <strong>topper's name</strong> — student with the highest marks</li>
+      </ul>
+      <div class="expected">
+        <div class="elabel">Expected Output</div>
+        Average: 68.6<br>
+        Pass: [Rahul, Priya, Sneha, Vikram]<br>
+        Fail: [Arjun]<br>
+        Topper: Sneha (91 marks)
+      </div>
+      <div class="hint-box">
+        <div class="hlabel">💡 One Hint</div>
+        Loop with <code>for (String[] s : students)</code>. Access name via <code>s[0]</code> and marks via <code>Integer.parseInt(s[1])</code>. For average, cast to double: <code>(double) total / students.size()</code>.
+      </div>
+    </div>
+  </div>
+
+  <!-- ── JAVA Q2 ── -->
+  <div class="q-card">
+    <div class="q-header">
+      <div class="q-num">02</div>
+      <div class="q-meta">
+        <div class="q-title">Cricket Score Tracker 🏏</div>
+        <div class="tag-row">
+          <span class="tag tag-topic-java">2D ARRAY</span>
+          <span class="tag tag-topic-java">ARRAYLIST</span>
+          <span class="tag tag-easy">EASY</span>
+          <span class="tag tag-time">~20 min</span>
+        </div>
+      </div>
+    </div>
+    <div class="q-body">
+      <div class="scenario-box">
+        <div class="scenario-label">📖 Scenario</div>
+        <div class="scenario-text">
+          You are building a cricket scorecard app. Each player's score is stored as a <strong>String[] with 2 elements</strong> — <strong>{name, runs}</strong>. Since match scores are fixed after recording, we use a simple array per player and store them all in one list.
+        </div>
+      </div>
+      <div class="block-label">Starter Code</div>
+      <div class="code-block"><span class="kw">import</span> java.util.*;
+
+<span class="kw">public class</span> <span class="fn2">CricketTracker</span> {
+    <span class="kw">public static void</span> <span class="fn2">main</span>(String[] args) {
+
+        String[][] scores = {
+            {<span class="st">"Rohit"</span>,   <span class="st">"83"</span>},
+            {<span class="st">"Virat"</span>,   <span class="st">"45"</span>},
+            {<span class="st">"Dhoni"</span>,   <span class="st">"67"</span>},
+            {<span class="st">"Hardik"</span>,  <span class="st">"32"</span>},
+            {<span class="st">"Bumrah"</span>,  <span class="st">"12"</span>},
+            {<span class="st">"Shubman"</span>, <span class="st">"91"</span>},
+        };
+        <span class="cm">// scores[0][0] = "Rohit",  scores[0][1] = "83"</span>
+
+        <span class="cm">// Write your code below</span>
+    }
+}</div>
+      <div class="block-label" style="margin-top:18px;">Your Tasks</div>
+      <ul class="task-list">
+        <li data-num="①">Calculate the <strong>total runs</strong> scored by the whole team</li>
+        <li data-num="②">Find the <strong>highest scorer</strong> — print their name and runs</li>
+        <li data-num="③">List all players who scored <strong>50 or more runs</strong>
+          <span class="sub">Print name and runs for each qualifying player</span>
+        </li>
+        <li data-num="④">Calculate the <strong>team average</strong> (total / number of players)</li>
+      </ul>
+      <div class="expected">
+        <div class="elabel">Expected Output</div>
+        Total runs: 330<br>
+        Highest scorer: Shubman - 91 runs<br>
+        50+ scorers: Rohit(83), Dhoni(67), Shubman(91)<br>
+        Team average: 55.0
+      </div>
+      <div class="hint-box">
+        <div class="hlabel">💡 One Hint</div>
+        Loop with <code>for (String[] p : scores)</code>. Use <code>p[0]</code> for name and <code>Integer.parseInt(p[1])</code> for runs. Track the max using a variable that you update inside the loop.
+      </div>
+    </div>
+  </div>
+
+  <!-- ── JAVA Q3 ── -->
+  <div class="q-card">
+    <div class="q-header">
+      <div class="q-num">03</div>
+      <div class="q-meta">
+        <div class="q-title">Common Friends Finder 👫</div>
+        <div class="tag-row">
+          <span class="tag tag-topic-java">HASHSET</span>
+          <span class="tag tag-easy">EASY</span>
+          <span class="tag tag-time">~20 min</span>
+        </div>
+      </div>
+    </div>
+    <div class="q-body">
+      <div class="scenario-box">
+        <div class="scenario-label">📖 Scenario</div>
+        <div class="scenario-text">
+          Think of Instagram's <strong>"Mutual Friends"</strong> feature. Two people each have a friend list. Use Java's <strong>HashSet</strong> — it automatically removes duplicates and has built-in methods for intersection, difference, and union operations.
+        </div>
+      </div>
+      <div class="block-label">Starter Code</div>
+      <div class="code-block"><span class="kw">import</span> java.util.*;
+
+<span class="kw">public class</span> <span class="fn2">FriendFinder</span> {
+    <span class="kw">public static void</span> <span class="fn2">main</span>(String[] args) {
+
+        HashSet&lt;String&gt; rahulFriends = <span class="kw">new</span> HashSet&lt;&gt;(
+            Arrays.asList(<span class="st">"Amit"</span>, <span class="st">"Priya"</span>, <span class="st">"Rohan"</span>, <span class="st">"Sneha"</span>, <span class="st">"Karan"</span>)
+        );
+        HashSet&lt;String&gt; priyaFriends = <span class="kw">new</span> HashSet&lt;&gt;(
+            Arrays.asList(<span class="st">"Rohan"</span>, <span class="st">"Sneha"</span>, <span class="st">"Ankit"</span>, <span class="st">"Divya"</span>)
+        );
+
+        <span class="cm">// Write your code below</span>
+    }
+}</div>
+      <div class="block-label" style="margin-top:18px;">Your Tasks</div>
+      <ul class="task-list">
+        <li data-num="①">Find <strong>common friends</strong> — friends that BOTH have
+          <span class="sub">Create a copy and use .retainAll() method</span>
+        </li>
+        <li data-num="②">Find friends that are <strong>only Rahul's</strong> — Priya doesn't have them
+          <span class="sub">Create a copy and use .removeAll() method</span>
+        </li>
+        <li data-num="③">Make a <strong>combined list</strong> of ALL friends — no duplicates
+          <span class="sub">Create a copy and use .addAll() method</span>
+        </li>
+        <li data-num="④">Print the <strong>total count</strong> of unique friends</li>
+      </ul>
+      <div class="expected">
+        <div class="elabel">Expected Output</div>
+        Common: [Rohan, Sneha]<br>
+        Only Rahul's: [Amit, Priya, Karan]<br>
+        All friends: [Amit, Priya, Rohan, Sneha, Karan, Ankit, Divya]<br>
+        Total unique: 7
+      </div>
+      <div class="hint-box">
+        <div class="hlabel">💡 One Hint</div>
+        Always work on a <strong>copy</strong> — <code>new HashSet&lt;&gt;(rahulFriends)</code> — so the original set isn't modified. Then call <code>copy.retainAll(priyaFriends)</code> to keep only common elements.
+      </div>
+    </div>
+  </div>
+
+  <!-- ── JAVA Q4 ── -->
+  <div class="q-card">
+    <div class="q-header">
+      <div class="q-num">04</div>
+      <div class="q-meta">
+        <div class="q-title">Phone Book Manager 📱</div>
+        <div class="tag-row">
+          <span class="tag tag-topic-java">HASHMAP</span>
+          <span class="tag tag-topic-java">TREEMAP</span>
+          <span class="tag tag-easy">EASY</span>
+          <span class="tag tag-time">~25 min</span>
+        </div>
+      </div>
+    </div>
+    <div class="q-body">
+      <div class="scenario-box">
+        <div class="scenario-label">📖 Scenario</div>
+        <div class="scenario-text">
+          A phone contact list is a classic <strong>HashMap</strong> in Java — each name (key) maps to a number (value). Use <strong>TreeMap</strong> when you need contacts in sorted/alphabetical order, since HashMap doesn't guarantee any order.
+        </div>
+      </div>
+      <div class="block-label">Starter Code</div>
+      <div class="code-block"><span class="kw">import</span> java.util.*;
+
+<span class="kw">public class</span> <span class="fn2">PhoneBook</span> {
+    <span class="kw">public static void</span> <span class="fn2">main</span>(String[] args) {
+
+        HashMap&lt;String, String&gt; phoneBook = <span class="kw">new</span> HashMap&lt;&gt;();
+        phoneBook.put(<span class="st">"Rahul"</span>, <span class="st">"9876543210"</span>);
+        phoneBook.put(<span class="st">"Priya"</span>, <span class="st">"9123456789"</span>);
+        phoneBook.put(<span class="st">"Arjun"</span>, <span class="st">"9988776655"</span>);
+
+        <span class="cm">// Write your code below — complete each task one by one</span>
+    }
+}</div>
+      <div class="block-label" style="margin-top:18px;">Your Tasks</div>
+      <ul class="task-list">
+        <li data-num="①"><strong>Add</strong> a new contact: "Sneha" → "9001122334"</li>
+        <li data-num="②"><strong>Search</strong> for "Priya" — print her number if she exists
+          <span class="sub">Use .containsKey() before accessing to avoid errors</span>
+        </li>
+        <li data-num="③"><strong>Delete</strong> "Arjun" from the phone book using .remove()</li>
+        <li data-num="④"><strong>Print all contacts</strong> in alphabetical order
+          <span class="sub">Hint: use a TreeMap for automatic sorting</span>
+        </li>
+        <li data-num="⑤"><strong>Search for "Virat"</strong> — if not found, print "Contact not found!" without crashing
+          <span class="sub">Use .getOrDefault() for safe lookup</span>
+        </li>
+      </ul>
+      <div class="expected">
+        <div class="elabel">Expected Output</div>
+        Sneha added!<br>
+        Priya's number: 9123456789<br>
+        Arjun deleted!<br>
+        All contacts: Priya | Rahul | Sneha<br>
+        Searching Virat... Contact not found!
+      </div>
+      <div class="hint-box">
+        <div class="hlabel">💡 One Hint</div>
+        Use <code>phoneBook.getOrDefault("Virat", "Contact not found!")</code> — it returns the value if key exists, otherwise returns your default string safely without throwing an exception.
+      </div>
+    </div>
+  </div>
+
+  <!-- ── JAVA Q5 ── -->
+  <div class="q-card">
+    <div class="q-header">
+      <div class="q-num">05</div>
+      <div class="q-meta">
+        <div class="q-title">Simple Student Class 🎓</div>
+        <div class="tag-row">
+          <span class="tag tag-topic-java">OOP</span>
+          <span class="tag tag-topic-java">INHERITANCE</span>
+          <span class="tag tag-easy">EASY</span>
+          <span class="tag tag-time">~30 min</span>
+        </div>
+      </div>
+    </div>
+    <div class="q-body">
+      <div class="scenario-box">
+        <div class="scenario-label">📖 Scenario</div>
+        <div class="scenario-text">
+          Instead of writing separate code for each student, create a <strong>Class</strong> — a blueprint. Then create individual student <strong>objects</strong> from it. A <strong>Topper</strong> subclass extends Student and adds scholarship logic using Java's <strong>extends</strong> keyword and <strong>super()</strong> constructor call.
+        </div>
+      </div>
+      <div class="block-label">Starter Code</div>
+      <div class="code-block"><span class="kw">class</span> <span class="fn2">Student</span> {
+    String name;
+    <span class="tp">int</span> rollNo, marks;
+
+    Student(String name, <span class="tp">int</span> rollNo, <span class="tp">int</span> marks) {
+        <span class="cm">// TODO: assign to this.name, this.rollNo, this.marks</span>
+    }
+
+    String getGrade() {
+        <span class="cm">// TODO: return "A" / "B" / "C"</span>
+        <span class="kw">return</span> <span class="st">""</span>;
+    }
+
+    <span class="kw">void</span> display() {
+        <span class="cm">// TODO: print name | rollNo | marks | grade</span>
+    }
+}
+
+<span class="kw">class</span> <span class="fn2">Topper</span> <span class="kw">extends</span> <span class="fn2">Student</span> {
+
+    Topper(String name, <span class="tp">int</span> rollNo, <span class="tp">int</span> marks) {
+        <span class="kw">super</span>(name, rollNo, marks); <span class="cm">// calls Student's constructor</span>
+    }
+
+    String getScholarship() {
+        <span class="cm">// TODO: return "₹10,000" or "No scholarship"</span>
+        <span class="kw">return</span> <span class="st">""</span>;
+    }
+}
+
+<span class="kw">public class</span> <span class="fn2">Main</span> {
+    <span class="kw">public static void</span> <span class="fn2">main</span>(String[] args) {
+        Student s1 = <span class="kw">new</span> Student(<span class="st">"Rahul"</span>, <span class="num">101</span>, <span class="num">75</span>);
+        s1.display();
+
+        Topper t1 = <span class="kw">new</span> Topper(<span class="st">"Sneha"</span>, <span class="num">102</span>, <span class="num">95</span>);
+        t1.display();
+        System.out.println(t1.getScholarship());
+    }
+}</div>
+      <div class="block-label" style="margin-top:18px;">Your Tasks</div>
+      <ul class="task-list">
+        <li data-num="①">Fill the <code>Student</code> constructor — assign <code>this.name = name</code>, etc.</li>
+        <li data-num="②">Fill <code>getGrade()</code> — return "A" if marks&gt;=80, "B" if marks&gt;=60, else "C"</li>
+        <li data-num="③">Fill <code>display()</code> — print all info neatly, call <code>getGrade()</code> inside it</li>
+        <li data-num="④">The <code>super()</code> in Topper is already there — understand why it's needed</li>
+        <li data-num="⑤">Fill <code>getScholarship()</code> — return "₹10,000" if marks&gt;=90, else "No scholarship"</li>
+      </ul>
+      <div class="expected">
+        <div class="elabel">Expected Output</div>
+        Rahul | Roll: 101 | Marks: 75 | Grade: B<br><br>
+        Sneha | Roll: 102 | Marks: 95 | Grade: A<br>
+        ₹10,000
+      </div>
+      <div class="hint-box">
+        <div class="hlabel">💡 One Hint</div>
+        In Java, use <code>this.name = name</code> inside the constructor to distinguish the field from the parameter. In <code>getGrade()</code>, use <code>if-else if-else</code> with <code>this.marks</code>. The <code>super()</code> call in Topper must be the <strong>first line</strong> of the constructor!
+      </div>
+    </div>
+  </div>
+
+</div><!-- /questions-grid -->
+
+<div class="footer" id="java-footer">
+  <div class="footer-note">Click a dot when solved ✓</div>
+  <div class="progress">
+    <div class="prog-dot" onclick="toggle(this,'java')">1</div>
+    <div class="prog-dot" onclick="toggle(this,'java')">2</div>
+    <div class="prog-dot" onclick="toggle(this,'java')">3</div>
+    <div class="prog-dot" onclick="toggle(this,'java')">4</div>
+    <div class="prog-dot" onclick="toggle(this,'java')">5</div>
+  </div>
+</div>
+</div><!-- /panel-java -->
+
+<script>
+  function switchLang(lang) {
+    const panels = document.querySelectorAll('.panel');
+    panels.forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + lang).classList.add('active');
+
+    const btnPy   = document.getElementById('btn-py');
+    const btnJava = document.getElementById('btn-java');
+
+    if (lang === 'py') {
+      btnPy.className   = 'lang-btn active-py';
+      btnPy.innerHTML   = '🐍 Python <span class="lang-pill">ACTIVE</span>';
+      btnJava.className = 'lang-btn';
+      btnJava.innerHTML = '☕ Java <span class="lang-pill" style="background:#333;color:#999;">SWITCH</span>';
+    } else {
+      btnJava.className = 'lang-btn active-java';
+      btnJava.innerHTML = '☕ Java <span class="lang-pill">ACTIVE</span>';
+      btnPy.className   = 'lang-btn';
+      btnPy.innerHTML   = '🐍 Python <span class="lang-pill" style="background:#333;color:#999;">SWITCH</span>';
+    }
+  }
+
+  function toggle(dot, lang) {
+    dot.classList.toggle('solved-' + lang);
+  }
+</script>
+</body>
+</html>
